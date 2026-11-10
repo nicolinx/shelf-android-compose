@@ -50,6 +50,35 @@ This matters more than anything else below.
 8. **No unnecessary dependencies.** Ask before adding a library that isn't
    in the stack below.
 
+### Walkthrough-first workflow (the way I learn)
+
+I write the code myself. For each milestone step, do **NOT** implement it in
+the project files. Instead, write a step-by-step walkthrough in
+`walkthrough-<milestone>-<step>.local.md` at the repo root (e.g.
+`walkthrough-M1-1.local.md`; gitignored via `*.local.*`) that I follow and
+type by hand.
+
+- Split the step into small sub-steps. Each sub-step has:
+  - the **file path** (full path under `app/src/...`),
+  - **why** the file exists,
+  - the **code to type** (inline, not in a separate answer key),
+  - a **line-by-line explanation**, with Flutter/Dart analogies where they
+    help (see rule 3),
+  - a **quick check** (a Gradle command, a test, or "run the app and you
+    should see X").
+- Start each walkthrough with a **"Step 0"** for prerequisites (SDK/emulator
+  ready, dependencies added to the version catalog, previous milestone green).
+- End each walkthrough with a **troubleshooting table** (symptom → likely
+  cause → fix) and a **definition of done** (tests green, lint clean).
+- Edit project source files **only when I explicitly ask** (fix a bug,
+  review my code, apply a refactor). Do not commit unless told.
+- When I finish typing, review my code **on request** and point out issues
+  (ranked, see rule 7) instead of silently rewriting it.
+- Prefer the simplest thing that works. Flag over-engineering for the
+  current milestone.
+- The directory tree and commands in this file are **planned**. Verify a
+  file exists before assuming it does.
+
 ## Tech stack
 
 | Concern | Choice | Flutter equivalent |
