@@ -60,12 +60,20 @@ type by hand.
 
 - Split the step into small sub-steps. Each sub-step has:
   - the **file path** (full path under `app/src/...`),
-  - **why** the file exists,
+  - a short **why** the file exists,
   - the **code to type** (inline, not in a separate answer key),
-  - a **line-by-line explanation**, with Flutter/Dart analogies where they
-    help (see rule 3),
   - a **quick check** (a Gradle command, a test, or "run the app and you
     should see X").
+- **Explanations live inside the code, as Indonesian comments prefixed with
+  `//>`** (use `#>` in `.toml` / `.properties`, and `<!-- > ... -->` in
+  XML). I skip these while typing. Keep the real
+  English code comments as normal `//` comments, because those are typed.
+  Put each explanation on the line(s) above the code it explains. Do **not**
+  add a separate "Penjelasan" section after the code block.
+- Keep it simple. **No Flutter/Dart analogies in walkthroughs.** (Analogies
+  are still fine when I ask a question in chat, see rule 3.) Put a one-line
+  **"Cara baca"** note at the top of each walkthrough explaining the `//>`
+  convention.
 - Start each walkthrough with a **"Step 0"** for prerequisites (SDK/emulator
   ready, dependencies added to the version catalog, previous milestone green).
 - End each walkthrough with a **troubleshooting table** (symptom → likely
