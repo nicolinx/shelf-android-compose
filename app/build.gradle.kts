@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.shelf_android_compose"
+    namespace = "com.nicodemus.shelf"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.shelf_android_compose"
+        applicationId = "com.nicodemus.shelf"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

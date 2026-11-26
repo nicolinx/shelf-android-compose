@@ -1,4 +1,4 @@
-package com.example.shelf_android_compose
+package com.nicodemus.shelf
 
 import org.junit.Test
 
