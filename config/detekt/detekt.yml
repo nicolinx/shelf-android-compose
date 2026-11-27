@@ -1,0 +1,11 @@
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    active: false
+style:
+  MagicNumber:
+    excludes: ['**/core/designsystem/**', '**/test/**', '**/androidTest/**']
+complexity:
+  LongParameterList:
+    ignoreDefaultParameters: true
