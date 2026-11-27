@@ -196,7 +196,7 @@ multiple modules, KMP.
 
 Work through these in order. Each one ends with green tests and a commit.
 
-- [ ] **M0 — Setup.** Empty Compose project, version catalog, Hilt, ktlint +
+- [x] **M0 — Setup.** Empty Compose project, version catalog, Hilt, ktlint +
       detekt, GitHub Actions CI, ShelfTheme.
 - [ ] **M1 — Shelf (local only).** Room entity/DAO, repository, ShelfViewModel
       with StateFlow, shelf screen with fake seed data. DAO test + ViewModel
