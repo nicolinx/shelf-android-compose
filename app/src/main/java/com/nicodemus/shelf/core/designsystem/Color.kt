@@ -1,4 +1,4 @@
-package com.nicodemus.shelf.ui.theme
+package com.nicodemus.shelf.core.designsystem
 
 import androidx.compose.ui.graphics.Color
 

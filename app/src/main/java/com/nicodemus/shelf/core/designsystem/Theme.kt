@@ -1,4 +1,4 @@
-package com.nicodemus.shelf.ui.theme
+package com.nicodemus.shelf.core.designsystem
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

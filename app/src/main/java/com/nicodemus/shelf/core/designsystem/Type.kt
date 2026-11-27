@@ -1,4 +1,4 @@
-package com.nicodemus.shelf.ui.theme
+package com.nicodemus.shelf.core.designsystem
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
