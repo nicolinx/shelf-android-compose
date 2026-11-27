@@ -6,5 +6,5 @@ data class Book(
     val author: String,
     val coverId: Int?,
     val status: ReadingStatus,
-    val addedAt: Long,
+    val addedAt: Long
 )
