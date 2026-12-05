@@ -1,3 +1,17 @@
 <resources>
     <string name="app_name">shelf-android-compose</string>
+
+    <string name="shelf_title">My Shelf</string>
+    <string name="shelf_filter_all">All</string>
+    <string name="shelf_empty_title">Nothing here yet</string>
+    <string name="shelf_empty_message">Books you save will show up on this shelf.</string>
+
+    <plurals name="shelf_book_count">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
+
+    <string name="status_want_to_read">Want to Read</string>
+    <string name="status_reading">Reading</string>
+    <string name="status_done">Done</string>
 </resources>
