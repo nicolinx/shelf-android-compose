@@ -6,5 +6,5 @@ import com.nicodemus.shelf.core.model.ReadingStatus
 data class ShelfUiState(
     val books: List<Book> = emptyList(),
     val filter: ReadingStatus? = null,
-    val isLoading: Boolean = true,
+    val isLoading: Boolean = true
 )

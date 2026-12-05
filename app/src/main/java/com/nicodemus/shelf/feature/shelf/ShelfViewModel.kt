@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.nicodemus.shelf.core.model.ReadingStatus
 import com.nicodemus.shelf.data.BookRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 @HiltViewModel
 class ShelfViewModel @Inject constructor(repository: BookRepository) : ViewModel() {
@@ -18,7 +18,9 @@ class ShelfViewModel @Inject constructor(repository: BookRepository) : ViewModel
 
     val uiState: StateFlow<ShelfUiState> = combine(repository.observeShelf(), filter) { books, selected ->
         ShelfUiState(
-            books = if (selected == null) books else books.filter { it.status == selected }
+            books = if (selected == null) books else books.filter { it.status == selected },
+            filter = selected,
+            isLoading = false
         )
     }.stateIn(
         scope = viewModelScope,

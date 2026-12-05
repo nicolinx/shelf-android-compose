@@ -5,11 +5,11 @@ import com.nicodemus.shelf.core.common.IoDispatcher
 import com.nicodemus.shelf.data.BookRepository
 import com.nicodemus.shelf.data.seedIfEmpty
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltAndroidApp
 class ShelfApp : Application() {
