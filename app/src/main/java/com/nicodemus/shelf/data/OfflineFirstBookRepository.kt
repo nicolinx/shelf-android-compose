@@ -9,14 +9,16 @@ import com.nicodemus.shelf.core.data.network.OpenLibraryApi
 import com.nicodemus.shelf.core.data.network.toDomain
 import com.nicodemus.shelf.core.model.Book
 import com.nicodemus.shelf.core.model.BookSummary
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 @Singleton
-class OfflineFirstBookRepository @Inject constructor(private val bookDao: BookDao, private val api: OpenLibraryApi) :
-    BookRepository {
+class OfflineFirstBookRepository @Inject constructor(
+    private val bookDao: BookDao,
+    private val api: OpenLibraryApi
+) : BookRepository {
     override fun observeShelf(): Flow<List<Book>> =
         bookDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
