@@ -198,7 +198,7 @@ Work through these in order. Each one ends with green tests and a commit.
 
 - [x] **M0 — Setup.** Empty Compose project, version catalog, Hilt, ktlint +
       detekt, GitHub Actions CI, ShelfTheme.
-- [ ] **M1 — Shelf (local only).** Room entity/DAO, repository, ShelfViewModel
+- [x] **M1 — Shelf (local only).** Room entity/DAO, repository, ShelfViewModel
       with StateFlow, shelf screen with fake seed data. DAO test + ViewModel
       test with Turbine.
 - [ ] **M2 — Search (network).** Retrofit + serialization, DTO mapping,
