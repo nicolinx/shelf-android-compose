@@ -36,7 +36,12 @@ import com.nicodemus.shelf.core.model.Book
 import com.nicodemus.shelf.core.model.ReadingStatus
 
 @Composable
-fun ShelfScreen(state: ShelfUiState, onAction: (ShelfAction) -> Unit, modifier: Modifier = Modifier) {
+fun ShelfScreen(
+    state: ShelfUiState,
+    onAction: (ShelfAction) -> Unit,
+    onBookClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             ShelfHeader(count = state.books.size)
@@ -47,7 +52,7 @@ fun ShelfScreen(state: ShelfUiState, onAction: (ShelfAction) -> Unit, modifier: 
                 }
 
                 state.books.isEmpty() -> EmptyShelf()
-                else -> BookList(books = state.books)
+                else -> BookList(books = state.books, onBookClick = onBookClick)
             }
         }
     }
@@ -93,20 +98,20 @@ private fun FilterRow(selected: ReadingStatus?, onSelect: (ReadingStatus?) -> Un
 }
 
 @Composable
-private fun BookList(books: List<Book>) {
+private fun BookList(books: List<Book>, onBookClick: (String) -> Unit) {
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(items = books, key = { it.id }) { book ->
-            BookItem(book)
+            BookItem(book, onClick = { onBookClick(book.id) })
         }
     }
 }
 
 @Composable
-private fun BookItem(book: Book, modifier: Modifier = Modifier) {
-    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+private fun BookItem(book: Book, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = modifier.padding(10.dp)
@@ -167,7 +172,7 @@ private val previewBooks = listOf(
 @Composable
 private fun ShelfScreenPreview() {
     ShelfTheme(dynamicColor = false) {
-        ShelfScreen(state = ShelfUiState(books = previewBooks, isLoading = false), onAction = {})
+        ShelfScreen(state = ShelfUiState(books = previewBooks, isLoading = false), onAction = {}, onBookClick = {})
     }
 }
 
@@ -175,6 +180,6 @@ private fun ShelfScreenPreview() {
 @Composable
 private fun ShelfScreenEmptyPreview() {
     ShelfTheme(dynamicColor = false) {
-        ShelfScreen(state = ShelfUiState(isLoading = false), onAction = {})
+        ShelfScreen(state = ShelfUiState(isLoading = false), onAction = {}, onBookClick = {})
     }
 }

@@ -6,7 +6,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun ShelfRoute(viewModel: ShelfViewModel = hiltViewModel()) {
+fun ShelfRoute(onBookClick: (String) -> Unit, viewModel: ShelfViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ShelfScreen(state = state, onAction = viewModel::onAction)
+    ShelfScreen(state = state, onAction = viewModel::onAction, onBookClick = onBookClick)
 }

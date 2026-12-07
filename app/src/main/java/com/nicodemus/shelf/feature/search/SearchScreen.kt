@@ -33,7 +33,12 @@ import com.nicodemus.shelf.core.designsystem.component.BookCover
 import com.nicodemus.shelf.core.model.BookSummary
 
 @Composable
-fun SearchScreen(state: SearchUiState, onAction: (SearchAction) -> Unit, modifier: Modifier = Modifier) {
+fun SearchScreen(
+    state: SearchUiState,
+    onAction: (SearchAction) -> Unit,
+    onBookClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             Text(
@@ -63,7 +68,7 @@ fun SearchScreen(state: SearchUiState, onAction: (SearchAction) -> Unit, modifie
                     text = stringResource(R.string.search_empty_message, state.query.trim())
                 )
 
-                is SearchContent.Results -> ResultList(books = content.books)
+                is SearchContent.Results -> ResultList(books = content.books, onBookClick = onBookClick)
                 is SearchContent.Failed -> Message(
                     text = content.error.message(),
                     actionLabel = stringResource(R.string.search_retry),
@@ -82,20 +87,20 @@ private fun AppError.message(): String = when (this) {
 }
 
 @Composable
-private fun ResultList(books: List<BookSummary>) {
+private fun ResultList(books: List<BookSummary>, onBookClick: (String) -> Unit) {
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(items = books, key = { it.id }) { book ->
-            ResultItem(book = book)
+            ResultItem(book = book, onClick = { onBookClick(book.id) })
         }
     }
 }
 
 @Composable
-private fun ResultItem(book: BookSummary, modifier: Modifier = Modifier) {
-    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+private fun ResultItem(book: BookSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.padding(10.dp)
@@ -161,7 +166,8 @@ private fun SearchScreenResultsPreview() {
     ShelfTheme {
         SearchScreen(
             state = SearchUiState(query = "dune", content = SearchContent.Results(previewBooks)),
-            onAction = {}
+            onAction = {},
+            onBookClick = {}
         )
     }
 }
@@ -172,7 +178,8 @@ private fun SearchScreenErrorPreview() {
     ShelfTheme {
         SearchScreen(
             state = SearchUiState(query = "dune", content = SearchContent.Failed(AppError.Network)),
-            onAction = {}
+            onAction = {},
+            onBookClick = {}
         )
     }
 }
