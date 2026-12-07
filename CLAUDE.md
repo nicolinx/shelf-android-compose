@@ -201,7 +201,7 @@ Work through these in order. Each one ends with green tests and a commit.
 - [x] **M1 — Shelf (local only).** Room entity/DAO, repository, ShelfViewModel
       with StateFlow, shelf screen with fake seed data. DAO test + ViewModel
       test with Turbine.
-- [ ] **M2 — Search (network).** Retrofit + serialization, DTO mapping,
+- [x] **M2 — Search (network).** Retrofit + serialization, DTO mapping,
       debounced search with `flatMapLatest`, error handling. Fake API in tests.
 - [ ] **M3 — Navigation + Detail.** Type-safe routes, pass `bookId`, read it
       with `SavedStateHandle.toRoute()`, add-to-shelf flow.
