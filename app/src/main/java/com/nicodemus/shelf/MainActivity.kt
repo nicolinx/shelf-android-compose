@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.nicodemus.shelf.core.designsystem.ShelfTheme
-import com.nicodemus.shelf.feature.shelf.ShelfRoute
+import com.nicodemus.shelf.feature.search.SearchRoute
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -15,7 +15,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ShelfTheme {
-                ShelfRoute()
+//                ShelfRoute()
+                SearchRoute()
             }
         }
     }
