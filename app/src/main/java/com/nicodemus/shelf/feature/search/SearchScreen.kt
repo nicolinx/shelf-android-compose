@@ -165,3 +165,14 @@ private fun SearchScreenResultsPreview() {
         )
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+private fun SearchScreenErrorPreview() {
+    ShelfTheme {
+        SearchScreen(
+            state = SearchUiState(query = "dune", content = SearchContent.Failed(AppError.Network)),
+            onAction = {}
+        )
+    }
+}
