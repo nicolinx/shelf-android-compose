@@ -68,6 +68,15 @@ class BookDaoTest {
         assertThat(dao.observeAll().first()).isEmpty()
     }
 
+    @Test
+    fun observeByIdEmitsNullThenTheBook() = runTest {
+        assertThat(dao.observeById("OL1W").first()).isNull()
+
+        dao.upsert(entity(id = "OL1W", title = "Dune"))
+
+        assertThat(dao.observeById("OL1W").first()?.title).isEqualTo("Dune")
+    }
+
     private fun entity(
         id: String,
         title: String = "Title",
