@@ -24,8 +24,8 @@ class OfflineFirstBookRepository @Inject constructor(
     override fun observeShelf(): Flow<List<Book>> =
         bookDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
-    override fun observeBook(id: String): Flow<Book> =
-        bookDao.observeById(id).map { it.toDomain() }
+    override fun observeBook(id: String): Flow<Book?> =
+        bookDao.observeById(id).map { it?.toDomain() }
 
     override suspend fun addToShelf(book: Book) {
         bookDao.upsert(book.toEntity())
