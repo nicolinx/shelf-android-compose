@@ -11,10 +11,10 @@ import com.nicodemus.shelf.core.data.network.toDomain
 import com.nicodemus.shelf.core.model.Book
 import com.nicodemus.shelf.core.model.BookDetail
 import com.nicodemus.shelf.core.model.BookSummary
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 @Singleton
 class OfflineFirstBookRepository @Inject constructor(
@@ -24,8 +24,7 @@ class OfflineFirstBookRepository @Inject constructor(
     override fun observeShelf(): Flow<List<Book>> =
         bookDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
-    override fun observeBook(id: String): Flow<Book?> =
-        bookDao.observeById(id).map { it?.toDomain() }
+    override fun observeBook(id: String): Flow<Book?> = bookDao.observeById(id).map { it?.toDomain() }
 
     override suspend fun addToShelf(book: Book) {
         bookDao.upsert(book.toEntity())

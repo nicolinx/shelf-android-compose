@@ -15,6 +15,7 @@ import com.nicodemus.shelf.core.model.BookDetail
 import com.nicodemus.shelf.core.model.BookSummary
 import com.nicodemus.shelf.data.OfflineFirstBookRepository
 import com.nicodemus.shelf.testing.FakeOpenLibraryApi
+import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
@@ -25,7 +26,6 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
-import java.io.IOException
 
 class OfflineFirstBookRepositoryTest {
     private val api = FakeOpenLibraryApi()

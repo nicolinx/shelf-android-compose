@@ -5,5 +5,5 @@ data class BookDetail(
     val title: String,
     val author: String,
     val description: String?,
-    val coverId: Int?,
+    val coverId: Int?
 )

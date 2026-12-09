@@ -1,0 +1,108 @@
+package com.nicodemus.shelf.feature.detail
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.nicodemus.shelf.core.common.AppResult
+import com.nicodemus.shelf.core.model.Book
+import com.nicodemus.shelf.core.model.BookDetail
+import com.nicodemus.shelf.core.model.ReadingStatus
+import com.nicodemus.shelf.data.BookRepository
+import com.nicodemus.shelf.navigation.DetailDestination
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class DetailViewModel(
+    private val bookId: String,
+    private val repository: BookRepository
+) : ViewModel() {
+    @Inject
+    constructor(savedStateHandle: SavedStateHandle, repository: BookRepository) : this(
+        bookId = savedStateHandle.toRoute<DetailDestination>().bookId,
+        repository = repository
+    )
+
+    private val retryCount = MutableStateFlow(0)
+    private val pendingStatus = MutableStateFlow(ReadingStatus.WANT_TO_READ)
+
+    private val content: Flow<DetailContent> = retryCount.flatMapLatest {
+        flow {
+            emit(DetailContent.Loading)
+            emit(repository.getBookDetail(bookId).toContent())
+        }
+    }
+
+    val uiState: StateFlow<DetailUiState> = combine(
+        content,
+        repository.observeBook(bookId),
+        pendingStatus
+    ) { content, saved, pending ->
+        DetailUiState(
+            content = content,
+            status = saved?.status ?: pending,
+            isSaved = saved != null
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = DetailUiState()
+    )
+
+    fun onAction(action: DetailAction) {
+        when (action) {
+            is DetailAction.SelectStatus -> selectStatus(status = action.status)
+            DetailAction.AddToShelf -> addToShelf()
+            DetailAction.RemoveFromShelf -> viewModelScope.launch {
+                repository.removeFromShelf(bookId)
+            }
+
+            DetailAction.Retry -> retryCount.update { it + 1 }
+        }
+    }
+
+    private fun selectStatus(status: ReadingStatus) {
+        pendingStatus.value = status
+        viewModelScope.launch {
+            repository.observeBook(bookId).first()?.let { saved ->
+                repository.addToShelf(saved.copy(status = status))
+            }
+        }
+    }
+
+    private fun addToShelf() {
+        val state = uiState.value
+        val detail = (state.content as? DetailContent.Loaded)?.detail ?: return
+        viewModelScope.launch {
+            repository.addToShelf(detail.toBook(status = state.status, addedAt = System.currentTimeMillis()))
+        }
+    }
+}
+
+private fun AppResult<BookDetail>.toContent(): DetailContent = when (this) {
+    is AppResult.Failure -> DetailContent.Failed(error)
+    is AppResult.Success -> DetailContent.Loaded(data)
+}
+
+private fun BookDetail.toBook(status: ReadingStatus, addedAt: Long) = Book(
+    id = id,
+    title = title,
+    author = author,
+    coverId = coverId,
+    status = status,
+    addedAt = addedAt
+)
