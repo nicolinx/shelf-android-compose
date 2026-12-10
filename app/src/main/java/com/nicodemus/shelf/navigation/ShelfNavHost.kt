@@ -22,8 +22,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.nicodemus.shelf.R
+import com.nicodemus.shelf.feature.detail.DetailRoute
 import com.nicodemus.shelf.feature.search.SearchRoute
 import com.nicodemus.shelf.feature.shelf.ShelfRoute
 
@@ -74,9 +74,8 @@ fun ShelfNavHost(modifier: Modifier = Modifier) {
                 SearchRoute(onBookClick = { id -> navController.navigate(DetailDestination(bookId = id)) })
             }
 
-            composable<DetailDestination> { backStackEntry ->
-                val route = backStackEntry.toRoute<DetailDestination>()
-                Text(text = "Detail: ${route.bookId}")
+            composable<DetailDestination> {
+                DetailRoute(onBack = { navController.popBackStack() })
             }
         }
     }

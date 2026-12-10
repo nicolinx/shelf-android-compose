@@ -3,6 +3,7 @@ package com.nicodemus.shelf.core.data.network
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
+@Serializable
 data class WorkDto(
     val key: String,
     val title: String,
