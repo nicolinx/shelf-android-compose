@@ -2,6 +2,7 @@ package com.nicodemus.shelf.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -11,8 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import kotlin.math.absoluteValue
 
 private val placeholderColors = listOf(
@@ -23,8 +26,10 @@ private val placeholderColors = listOf(
     Color(0xFF4F8070)
 )
 
+private fun coverUrl(coverId: Int) = "https://covers.openlibrary.org/b/id/$coverId-M.jpg"
+
 @Composable
-fun BookCover(id: String, title: String, modifier: Modifier = Modifier) {
+fun BookCover(id: String, title: String, coverId: Int?, modifier: Modifier = Modifier) {
     val color = placeholderColors[id.hashCode().absoluteValue % placeholderColors.size]
 
     Box(
@@ -40,5 +45,14 @@ fun BookCover(id: String, title: String, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
+
+        if (coverId != null) {
+            AsyncImage(
+                model = coverUrl(coverId),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 }

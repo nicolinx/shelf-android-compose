@@ -116,7 +116,7 @@ private fun BookItem(book: Book, onClick: () -> Unit, modifier: Modifier = Modif
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = modifier.padding(10.dp)
         ) {
-            BookCover(id = book.id, title = book.title)
+            BookCover(id = book.id, title = book.title, coverId = book.coverId)
             Column(
                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 modifier = Modifier.weight(1f)

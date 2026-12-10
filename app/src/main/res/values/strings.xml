@@ -21,12 +21,22 @@
     <string name="search_idle_message">Search Open Library for a book to add to your shelf.</string>
     <string name="search_empty_title">No results</string>
     <string name="search_empty_message">Nothing matched \"%1$s\". Try another title or author.</string>
-    <string name="search_error_network">No internet connection.</string>
-    <string name="search_error_server">The server had a problem (code %1$d).</string>
-    <string name="search_error_unknown">Something went wrong.</string>
-    <string name="search_retry">Retry</string>
 
     <!-- Bottom navigation -->
     <string name="nav_shelf">Shelf</string>
     <string name="nav_search">Search</string>
+
+    <!-- Shared by screens that load from the network -->
+    <string name="error_network">No internet connection.</string>
+    <string name="error_server">The server had a problem (code %1$d).</string>
+    <string name="error_unknown">Something went wrong.</string>
+    <string name="retry">Retry</string>
+
+    <!-- Text on Detail page -->
+    <string name="detail_back">Back</string>
+    <string name="detail_no_description">No description available.</string>
+    <string name="detail_status_label">Reading status</string>
+    <string name="detail_add">Add to shelf</string>
+    <string name="detail_remove">Remove from shelf</string>
+    <string name="detail_saved_as">Saved as %1$s</string>
 </resources>

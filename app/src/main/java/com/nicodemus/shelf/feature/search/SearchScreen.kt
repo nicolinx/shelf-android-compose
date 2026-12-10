@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -22,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,6 +28,8 @@ import com.nicodemus.shelf.R
 import com.nicodemus.shelf.core.common.AppError
 import com.nicodemus.shelf.core.designsystem.ShelfTheme
 import com.nicodemus.shelf.core.designsystem.component.BookCover
+import com.nicodemus.shelf.core.designsystem.component.Message
+import com.nicodemus.shelf.core.designsystem.component.message
 import com.nicodemus.shelf.core.model.BookSummary
 
 @Composable
@@ -71,19 +71,12 @@ fun SearchScreen(
                 is SearchContent.Results -> ResultList(books = content.books, onBookClick = onBookClick)
                 is SearchContent.Failed -> Message(
                     text = content.error.message(),
-                    actionLabel = stringResource(R.string.search_retry),
+                    actionLabel = stringResource(R.string.retry),
                     onAction = { onAction(SearchAction.Retry) }
                 )
             }
         }
     }
-}
-
-@Composable
-private fun AppError.message(): String = when (this) {
-    AppError.Network -> stringResource(R.string.search_error_network)
-    is AppError.Server -> stringResource(R.string.search_error_server, code)
-    AppError.Unknown -> stringResource(R.string.search_error_unknown)
 }
 
 @Composable
@@ -105,7 +98,7 @@ private fun ResultItem(book: BookSummary, onClick: () -> Unit, modifier: Modifie
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.padding(10.dp)
         ) {
-            BookCover(id = book.id, title = book.title)
+            BookCover(id = book.id, title = book.title, coverId = book.coverId)
             Column(
                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                 modifier = Modifier.weight(1f)
@@ -126,32 +119,6 @@ private fun ResultItem(book: BookSummary, onClick: () -> Unit, modifier: Modifie
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun Message(
-    text: String,
-    modifier: Modifier = Modifier,
-    title: String? = null,
-    actionLabel: String? = null,
-    onAction: () -> Unit = {}
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 72.dp, start = 32.dp, end = 32.dp)
-    ) {
-        title?.let { Text(text = it, style = MaterialTheme.typography.titleMedium) }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-        actionLabel?.let { Button(onClick = onAction) { Text(it) } }
     }
 }
 
