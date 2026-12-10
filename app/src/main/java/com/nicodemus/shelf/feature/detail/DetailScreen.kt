@@ -155,9 +155,6 @@ private fun ShelfButton(status: ReadingStatus, isSaved: Boolean, onAction: (Deta
                 Text(stringResource(R.string.detail_remove))
             }
             Text(
-                text = stringResource(R.string.detail_remove)
-            )
-            Text(
                 text = stringResource(R.string.detail_saved_as, stringResource(status.labelRes())),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
