@@ -175,7 +175,7 @@ private val previewDetail = BookDetail(
     title = "Dune",
     author = "Frank Herbert",
     description = "Set on the desert planet Arrakis, Dune follows Paul Atreides, whose noble family takes charge " +
-            "of the only world that produces the spice melange.",
+        "of the only world that produces the spice melange.",
     coverId = null
 )
 
