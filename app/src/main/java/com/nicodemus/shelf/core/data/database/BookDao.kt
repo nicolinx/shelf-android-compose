@@ -18,4 +18,13 @@ interface BookDao {
 
     @Query("DELETE FROM books WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("SELECT * FROM book_details WHERE id = :id")
+    fun observeDetail(id: String): Flow<BookDetailEntity?>
+
+    @Query("SELECT * FROM book_details WHERE id = :id")
+    suspend fun getDetail(id: String): BookDetailEntity?
+
+    @Upsert
+    suspend fun upsertDetail(detail: BookDetailEntity)
 }

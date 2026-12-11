@@ -77,6 +77,30 @@ class BookDaoTest {
         assertThat(dao.observeById("OL1W").first()?.title).isEqualTo("Dune")
     }
 
+    @Test
+    fun observeDetailEmitsNullThenTheCachedDetail() = runTest {
+        assertThat(dao.observeDetail("OL1W").first()).isNull()
+
+        dao.upsertDetail(detail(id = "OL1W", title = "Dune"))
+
+        assertThat(dao.observeDetail("OL1W").first()?.title).isEqualTo("Dune")
+    }
+
+    @Test
+    fun upsertDetailReplacesTheCachedCopy() = runTest {
+        dao.upsertDetail(detail(id = "OL1W", title = "Old"))
+        dao.upsertDetail(detail(id = "OL1W", title = "New"))
+
+        assertThat(dao.getDetail("OL1W")?.title).isEqualTo("New")
+    }
+
+    @Test
+    fun cachedDetailDoesNotTouchTheShelf() = runTest {
+        dao.upsertDetail(detail(id = "OL1W"))
+
+        assertThat(dao.observeAll().first()).isEmpty()
+    }
+
     private fun entity(
         id: String,
         title: String = "Title",
@@ -89,5 +113,13 @@ class BookDaoTest {
         coverId = null,
         status = status,
         addedAt = addedAt
+    )
+
+    private fun detail(id: String, title: String = "Title") = BookDetailEntity(
+        id = id,
+        title = title,
+        author = "Author",
+        description = null,
+        coverId = null
     )
 }

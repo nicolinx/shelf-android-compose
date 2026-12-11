@@ -1,6 +1,7 @@
 package com.nicodemus.shelf.core.data.database
 
 import com.nicodemus.shelf.core.model.Book
+import com.nicodemus.shelf.core.model.BookDetail
 
 fun BookEntity.toDomain(): Book = Book(
     id = id,
@@ -18,4 +19,20 @@ fun Book.toEntity(): BookEntity = BookEntity(
     coverId = coverId,
     status = status,
     addedAt = addedAt
+)
+
+fun BookDetailEntity.toDomain(): BookDetail = BookDetail(
+    id = id,
+    title = title,
+    author = author,
+    description = description,
+    coverId = coverId
+)
+
+fun BookDetail.toEntity(): BookDetailEntity = BookDetailEntity(
+    id = id,
+    title = title,
+    author = author,
+    description = description,
+    coverId = coverId
 )
