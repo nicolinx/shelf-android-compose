@@ -7,7 +7,8 @@ import com.nicodemus.shelf.core.model.ReadingStatus
 data class DetailUiState(
     val content: DetailContent = DetailContent.Loading,
     val status: ReadingStatus = ReadingStatus.WANT_TO_READ,
-    val isSaved: Boolean = false
+    val isSaved: Boolean = false,
+    val isRefreshing: Boolean = false
 )
 
 sealed interface DetailContent {

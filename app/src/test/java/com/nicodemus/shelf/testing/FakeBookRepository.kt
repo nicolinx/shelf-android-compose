@@ -20,8 +20,11 @@ class FakeBookRepository(initial: List<Book> = emptyList()) : BookRepository {
     val searchedQueries = mutableListOf<String>()
     val completedQueries = mutableListOf<String>()
 
-    var detailResult: AppResult<BookDetail> = AppResult.Failure(AppError.Unknown)
-    val detailRequests = mutableListOf<String>()
+    private val details = MutableStateFlow<Map<String, BookDetail>>(emptyMap())
+    var refreshResult: AppResult<BookDetail> = AppResult.Failure(AppError.Unknown)
+
+    var refreshDelay = 0L
+    val refreshRequests = mutableListOf<String>()
 
     override fun observeShelf(): Flow<List<Book>> = shelf
 
@@ -42,8 +45,21 @@ class FakeBookRepository(initial: List<Book> = emptyList()) : BookRepository {
         return searchResult
     }
 
-    override suspend fun getBookDetail(id: String): AppResult<BookDetail> {
-        detailRequests += id
-        return detailResult
+    override fun observeDetail(id: String): Flow<BookDetail?> = details.map { it[id] }
+
+    override suspend fun refreshDetail(id: String): AppResult<Unit> {
+        refreshRequests += id
+        delay(refreshDelay)
+        return when (val result = refreshResult) {
+            is AppResult.Failure -> result
+            is AppResult.Success -> {
+                cacheDetail(result.data)
+                AppResult.Success(Unit)
+            }
+        }
+    }
+
+    fun cacheDetail(detail: BookDetail) {
+        details.update { it + (detail.id to detail) }
     }
 }

@@ -17,5 +17,7 @@ interface BookRepository {
 
     suspend fun search(query: String): AppResult<List<BookSummary>>
 
-    suspend fun getBookDetail(id: String): AppResult<BookDetail>
+    fun observeDetail(id: String): Flow<BookDetail?>
+
+    suspend fun refreshDetail(id: String): AppResult<Unit>
 }

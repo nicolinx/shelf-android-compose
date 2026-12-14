@@ -3,8 +3,7 @@ package com.nicodemus.shelf
 import com.google.common.truth.Truth.assertThat
 import com.nicodemus.shelf.core.common.AppError
 import com.nicodemus.shelf.core.common.AppResult
-import com.nicodemus.shelf.core.data.database.BookDao
-import com.nicodemus.shelf.core.data.database.BookEntity
+import com.nicodemus.shelf.core.data.database.BookDetailEntity
 import com.nicodemus.shelf.core.data.network.AuthorDto
 import com.nicodemus.shelf.core.data.network.AuthorKeyDto
 import com.nicodemus.shelf.core.data.network.AuthorRoleDto
@@ -14,10 +13,10 @@ import com.nicodemus.shelf.core.data.network.WorkDto
 import com.nicodemus.shelf.core.model.BookDetail
 import com.nicodemus.shelf.core.model.BookSummary
 import com.nicodemus.shelf.data.OfflineFirstBookRepository
+import com.nicodemus.shelf.testing.FakeBookDao
 import com.nicodemus.shelf.testing.FakeOpenLibraryApi
 import java.io.IOException
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -29,7 +28,8 @@ import retrofit2.Response
 
 class OfflineFirstBookRepositoryTest {
     private val api = FakeOpenLibraryApi()
-    private val repository = OfflineFirstBookRepository(bookDao = unusedDao(), api = api)
+    private val dao = FakeBookDao()
+    private val repository = OfflineFirstBookRepository(bookDao = dao, api = api)
 
     @Test
     fun `search maps dto to domain`() = runTest {
@@ -68,7 +68,7 @@ class OfflineFirstBookRepositoryTest {
     }
 
     @Test
-    fun `book detail combines work and author name`() = runTest {
+    fun `refresh combines work and author name into the cache`() = runTest {
         api.work = WorkDto(
             key = "/works/OL1W",
             title = "Dune",
@@ -78,23 +78,22 @@ class OfflineFirstBookRepositoryTest {
         )
         api.author = AuthorDto(name = "Frank Herbert")
 
-        val result = repository.getBookDetail("OL1W")
+        val result = repository.refreshDetail("OL1W")
 
-        assertThat(result).isEqualTo(
-            AppResult.Success(
-                BookDetail(
-                    id = "OL1W",
-                    title = "Dune",
-                    author = "Frank Herbert",
-                    description = "A desert planet.",
-                    coverId = 42
-                )
+        assertThat(result).isEqualTo(AppResult.Success(Unit))
+        assertThat(repository.observeDetail("OL1W").first()).isEqualTo(
+            BookDetail(
+                id = "OL1W",
+                title = "Dune",
+                author = "Frank Herbert",
+                description = "A desert planet.",
+                coverId = 42
             )
         )
     }
 
     @Test
-    fun `book detail reads description sent as an object`() = runTest {
+    fun `refresh reads a description sent as an object`() = runTest {
         api.work = WorkDto(
             key = "/works/OL1W",
             title = "Dune",
@@ -104,15 +103,16 @@ class OfflineFirstBookRepositoryTest {
             }
         )
 
-        val result = repository.getBookDetail("OL1W") as AppResult.Success
+        repository.refreshDetail("OL1W")
 
-        assertThat(result.data.description).isEqualTo("From an object.")
-        assertThat(result.data.coverId).isNull()
-        assertThat(result.data.author).isEqualTo("Unknown author")
+        val cached = repository.observeDetail("OL1W").first()
+        assertThat(cached?.description).isEqualTo("From an object.")
+        assertThat(cached?.coverId).isNull()
+        assertThat(cached?.author).isEqualTo("Unknown author")
     }
 
     @Test
-    fun `book detail survives a failing author lookup`() = runTest {
+    fun `refresh survives a failing author lookup`() = runTest {
         api.work = WorkDto(
             key = "/works/OL1W",
             title = "Dune",
@@ -120,25 +120,50 @@ class OfflineFirstBookRepositoryTest {
         )
         api.authorError = IOException("offline")
 
-        val result = repository.getBookDetail("OL1W") as AppResult.Success
+        val result = repository.refreshDetail("OL1W")
 
-        assertThat(result.data.author).isEqualTo("Unknown author")
+        assertThat(result).isEqualTo(AppResult.Success(Unit))
+        assertThat(repository.observeDetail("OL1W").first()?.author).isEqualTo("Unknown author")
     }
 
     @Test
-    fun `book detail fails when the work cannot be loaded`() = runTest {
+    fun `a failing author lookup keeps the author already cached`() = runTest {
+        dao.upsertDetail(cachedDune())
+        api.work = WorkDto(
+            key = "/works/OL1W",
+            title = "Dune (new edition)",
+            authors = listOf(AuthorRoleDto(AuthorKeyDto("/authors/OL9A")))
+        )
+        api.authorError = IOException("offline")
+
+        repository.refreshDetail("OL1W")
+
+        val cached = repository.observeDetail("OL1W").first()
+        assertThat(cached?.title).isEqualTo("Dune (new edition)")
+        assertThat(cached?.author).isEqualTo("Frank Herbert")
+    }
+
+    @Test
+    fun `a failed refresh leaves the cache untouched`() = runTest {
+        dao.upsertDetail(cachedDune())
         api.error = IOException("offline")
 
-        assertThat(repository.getBookDetail("OL1W")).isEqualTo(AppResult.Failure(AppError.Network))
+        val result = repository.refreshDetail("OL1W")
+
+        assertThat(result).isEqualTo(AppResult.Failure(AppError.Network))
+        assertThat(repository.observeDetail("OL1W").first()?.title).isEqualTo("Dune")
     }
 
-    private fun unusedDao(): BookDao = object : BookDao {
-        override fun observeAll(): Flow<List<BookEntity>> = emptyFlow()
-
-        override fun observeById(id: String): Flow<BookEntity?> = emptyFlow()
-
-        override suspend fun upsert(book: BookEntity) = Unit
-
-        override suspend fun deleteById(id: String) = Unit
+    @Test
+    fun `nothing is cached before the first refresh`() = runTest {
+        assertThat(repository.observeDetail("OL1W").first()).isNull()
     }
+
+    private fun cachedDune() = BookDetailEntity(
+        id = "OL1W",
+        title = "Dune",
+        author = "Frank Herbert",
+        description = null,
+        coverId = null
+    )
 }

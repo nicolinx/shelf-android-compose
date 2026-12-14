@@ -38,12 +38,18 @@ class OfflineFirstBookRepository @Inject constructor(
         api.search(query).docs.map { it.toDomain() }
     }
 
-    override suspend fun getBookDetail(id: String): AppResult<BookDetail> =
+    override fun observeDetail(id: String): Flow<BookDetail?> = bookDao.observeDetail(id).map {
+        it?.toDomain()
+    }
+
+    override suspend fun refreshDetail(id: String): AppResult<Unit> =
         when (val work = safeApiCall { api.getWork(id) }) {
             is AppResult.Failure -> work
             is AppResult.Success -> {
                 val authorName = work.data.firstAuthorId()?.let { fetchAuthorName(it) }
-                AppResult.Success(work.data.toDomain(authorName))
+                    ?: bookDao.getDetail(id)?.author
+                bookDao.upsertDetail(work.data.toDomain(authorName).toEntity())
+                AppResult.Success(Unit)
             }
         }
 

@@ -40,22 +40,28 @@ class DetailViewModel(
     private val retryCount = MutableStateFlow(0)
     private val pendingStatus = MutableStateFlow(ReadingStatus.WANT_TO_READ)
 
-    private val content: Flow<DetailContent> = retryCount.flatMapLatest {
+    private val refresh: Flow<AppResult<Unit>?> = retryCount.flatMapLatest {
         flow {
-            emit(DetailContent.Loading)
-            emit(repository.getBookDetail(bookId).toContent())
+            emit(null)
+            emit(repository.refreshDetail(bookId))
         }
     }
 
     val uiState: StateFlow<DetailUiState> = combine(
-        content,
+        repository.observeDetail(bookId),
+        refresh,
         repository.observeBook(bookId),
         pendingStatus
-    ) { content, saved, pending ->
+    ) { cached, refreshed, saved, pending ->
         DetailUiState(
-            content = content,
+            content = when {
+                cached != null -> DetailContent.Loaded(cached)
+                refreshed is AppResult.Failure -> DetailContent.Failed(refreshed.error)
+                else -> DetailContent.Loading
+            },
             status = saved?.status ?: pending,
-            isSaved = saved != null
+            isSaved = saved != null,
+            isRefreshing = refreshed == null
         )
     }.stateIn(
         scope = viewModelScope,
