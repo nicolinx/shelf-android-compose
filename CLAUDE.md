@@ -213,6 +213,12 @@ Work through these in order. Each one ends with green tests and a commit.
 - [ ] **M7 — Quality.** Compose UI test for one full screen, R8 enabled on
       release, a Room migration (add a `rating` column), check recomposition
       with Layout Inspector, fix unstable params.
+- [ ] **M8 — Portfolio polish.** App icon (adaptive + monochrome) and splash,
+      consistent typography/colors in `designsystem/`, designed empty /
+      loading / error states, small animations (`animateItem()`, screen
+      transitions), dark mode and large-screen sanity check. README with
+      screenshots/GIF, architecture diagram, tech stack, CI badge, and a
+      debug/release APK on GitHub Releases.
 - [ ] **Stretch.** WorkManager job that refreshes shelf book data daily;
       Baseline Profile; split `core:*` into Gradle modules with a convention
       plugin.
