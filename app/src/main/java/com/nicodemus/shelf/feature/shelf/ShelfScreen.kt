@@ -65,7 +65,9 @@ fun ShelfScreen(
                 }
 
                 state.books.isEmpty() -> EmptyShelf()
-                else -> BookList(books = state.books, onBookClick = onBookClick)
+                else -> BookList(
+                    books = state.books, onBookClick = onBookClick,
+                    onRemove = { onAction(ShelfAction.RemoveBook(it)) })
             }
         }
     }
@@ -111,13 +113,15 @@ private fun FilterRow(selected: ReadingStatus?, onSelect: (ReadingStatus?) -> Un
 }
 
 @Composable
-private fun BookList(books: List<Book>, onBookClick: (String) -> Unit) {
+private fun BookList(books: List<Book>, onBookClick: (String) -> Unit, onRemove: (Book) -> Unit) {
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(items = books, key = { it.id }) { book ->
-            BookItem(book, onClick = { onBookClick(book.id) })
+            SwipeToRemove(onRemove = { onRemove(book) }, modifier = Modifier.animateItem()) {
+                BookItem(book, onClick = { onBookClick(book.id) })
+            }
         }
     }
 }
