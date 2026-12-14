@@ -6,6 +6,10 @@
     <string name="shelf_empty_title">Nothing here yet</string>
     <string name="shelf_empty_message">Books you save will show up on this shelf.</string>
 
+    <string name="shelf_remove">Remove from shelf</string>
+    <string name="shelf_removed">Removed \"%1$s\"</string>
+    <string name="shelf_undo">Undo</string>
+
     <plurals name="shelf_book_count">
         <item quantity="one">%d book</item>
         <item quantity="other">%d books</item>

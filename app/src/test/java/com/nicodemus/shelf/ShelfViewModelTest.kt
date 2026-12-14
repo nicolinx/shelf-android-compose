@@ -5,9 +5,12 @@ import com.google.common.truth.Truth.assertThat
 import com.nicodemus.shelf.core.model.Book
 import com.nicodemus.shelf.core.model.ReadingStatus
 import com.nicodemus.shelf.feature.shelf.ShelfAction
+import com.nicodemus.shelf.feature.shelf.ShelfEvent
 import com.nicodemus.shelf.feature.shelf.ShelfViewModel
 import com.nicodemus.shelf.testing.FakeBookRepository
 import com.nicodemus.shelf.testing.MainDispatcherRule
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -74,6 +77,32 @@ class ShelfViewModelTest {
 
             assertThat(awaitItem().books).containsExactly(dune, hailMary)
         }
+    }
+
+    @Test
+    fun `removing a book deletes it and announces the removal`() = runTest {
+        val repository = FakeBookRepository(listOf(dune, hailMary))
+        val viewModel = ShelfViewModel(repository)
+
+        viewModel.events.test {
+            viewModel.onAction(ShelfAction.RemoveBook(dune))
+
+            assertThat(awaitItem()).isEqualTo(ShelfEvent.BookRemoved(dune))
+        }
+        assertThat(repository.observeShelf().first()).containsExactly(hailMary)
+    }
+
+    @Test
+    fun `undo puts the same book back`() = runTest {
+        val repository = FakeBookRepository(listOf(dune, hailMary))
+        val viewModel = ShelfViewModel(repository)
+
+        viewModel.onAction(ShelfAction.RemoveBook(dune))
+        advanceUntilIdle()
+        viewModel.onAction(ShelfAction.UndoRemove(dune))
+        advanceUntilIdle()
+
+        assertThat(repository.observeShelf().first()).containsExactly(dune, hailMary)
     }
 
     private fun book(id: String, title: String, status: ReadingStatus) = Book(
