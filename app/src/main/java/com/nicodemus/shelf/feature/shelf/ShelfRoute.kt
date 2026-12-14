@@ -37,5 +37,10 @@ fun ShelfRoute(onBookClick: (String) -> Unit, viewModel: ShelfViewModel = hiltVi
         }
     }
 
-    ShelfScreen(state = state, onAction = viewModel::onAction, onBookClick = onBookClick)
+    ShelfScreen(
+        state = state,
+        onAction = viewModel::onAction,
+        onBookClick = onBookClick,
+        snackbarHostState = snackbarHostState
+    )
 }
