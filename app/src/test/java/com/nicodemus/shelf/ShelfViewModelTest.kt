@@ -1,5 +1,6 @@
 package com.nicodemus.shelf
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.nicodemus.shelf.core.model.Book
@@ -24,7 +25,7 @@ class ShelfViewModelTest {
 
     @Test
     fun `starts loading then shows every book`() = runTest {
-        val viewModel = ShelfViewModel(FakeBookRepository(listOf(dune, hailMary)))
+        val viewModel = ShelfViewModel(SavedStateHandle(), FakeBookRepository(listOf(dune, hailMary)))
 
         viewModel.uiState.test {
             assertThat(awaitItem().isLoading).isTrue()
@@ -37,7 +38,7 @@ class ShelfViewModelTest {
 
     @Test
     fun `empty shelf is loaded with no books`() = runTest {
-        val viewModel = ShelfViewModel(FakeBookRepository())
+        val viewModel = ShelfViewModel(SavedStateHandle(), FakeBookRepository())
 
         viewModel.uiState.test {
             awaitItem()
@@ -50,7 +51,7 @@ class ShelfViewModelTest {
 
     @Test
     fun `selecting a filter keeps only matching books`() = runTest {
-        val viewModel = ShelfViewModel(FakeBookRepository(listOf(dune, hailMary)))
+        val viewModel = ShelfViewModel(SavedStateHandle(), FakeBookRepository(listOf(dune, hailMary)))
 
         viewModel.uiState.test {
             awaitItem()
@@ -65,9 +66,25 @@ class ShelfViewModelTest {
     }
 
     @Test
+    fun `the selected filter survives recreation`() = runTest {
+        val handle = SavedStateHandle()
+        val repository = FakeBookRepository(listOf(dune, hailMary))
+        ShelfViewModel(handle, repository).onAction(ShelfAction.SelectFilter(ReadingStatus.READING))
+
+        val restored = ShelfViewModel(handle, repository)
+
+        restored.uiState.test {
+            awaitItem()
+            val state = awaitItem()
+            assertThat(state.filter).isEqualTo(ReadingStatus.READING)
+            assertThat(state.books).containsExactly(dune)
+        }
+    }
+
+    @Test
     fun `adding a book updates the state`() = runTest {
         val repository = FakeBookRepository(listOf(dune))
-        val viewModel = ShelfViewModel(repository)
+        val viewModel = ShelfViewModel(SavedStateHandle(), repository)
 
         viewModel.uiState.test {
             awaitItem()
@@ -82,7 +99,7 @@ class ShelfViewModelTest {
     @Test
     fun `removing a book deletes it and announces the removal`() = runTest {
         val repository = FakeBookRepository(listOf(dune, hailMary))
-        val viewModel = ShelfViewModel(repository)
+        val viewModel = ShelfViewModel(SavedStateHandle(), repository)
 
         viewModel.events.test {
             viewModel.onAction(ShelfAction.RemoveBook(dune))
@@ -95,7 +112,7 @@ class ShelfViewModelTest {
     @Test
     fun `undo puts the same book back`() = runTest {
         val repository = FakeBookRepository(listOf(dune, hailMary))
-        val viewModel = ShelfViewModel(repository)
+        val viewModel = ShelfViewModel(SavedStateHandle(), repository)
 
         viewModel.onAction(ShelfAction.RemoveBook(dune))
         advanceUntilIdle()

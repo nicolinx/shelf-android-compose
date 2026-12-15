@@ -1,5 +1,6 @@
 package com.nicodemus.shelf
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
@@ -31,8 +32,9 @@ class DetailViewModelTest {
         coverId = 42
     )
     private val repository = FakeBookRepository()
+    private val handle = SavedStateHandle()
 
-    private fun createViewModel() = DetailViewModel(bookId = "OL1W", repository = repository)
+    private fun createViewModel() = DetailViewModel(bookId = "OL1W", savedStateHandle = handle, repository = repository)
 
     @Test
     fun `reads the book id from the route and fetches that book`() = runTest {
@@ -183,6 +185,18 @@ class DetailViewModelTest {
         }
 
         assertThat(repository.observeShelf().first()).isEmpty()
+    }
+
+    @Test
+    fun `a status picked before saving survives recreation`() = runTest {
+        repository.refreshResult = AppResult.Success(dune)
+        createViewModel().onAction(DetailAction.SelectStatus(ReadingStatus.READING))
+
+        val restored = createViewModel()
+
+        restored.uiState.test {
+            assertThat(awaitSettled().status).isEqualTo(ReadingStatus.READING)
+        }
     }
 
     @Test

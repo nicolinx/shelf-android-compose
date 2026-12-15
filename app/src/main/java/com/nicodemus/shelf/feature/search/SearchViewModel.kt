@@ -1,5 +1,6 @@
 package com.nicodemus.shelf.feature.search
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nicodemus.shelf.core.common.AppResult
@@ -28,8 +29,11 @@ private const val DEBOUNCE_MILLIS = 300L
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class SearchViewModel @Inject constructor(private val repository: BookRepository) : ViewModel() {
-    private val query = MutableStateFlow("")
+class SearchViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
+    private val repository: BookRepository
+) : ViewModel() {
+    private val query: StateFlow<String> = savedStateHandle.getStateFlow(QUERY_KEY, "")
     private val retryCount = MutableStateFlow(0)
 
     private val content: Flow<SearchContent> = combine(
@@ -58,7 +62,7 @@ class SearchViewModel @Inject constructor(private val repository: BookRepository
 
     fun onAction(action: SearchAction) {
         when (action) {
-            is SearchAction.QueryChanged -> query.value = action.text
+            is SearchAction.QueryChanged -> savedStateHandle[QUERY_KEY] = action.text
             SearchAction.Retry -> retryCount.update { it + 1 }
         }
     }
@@ -68,3 +72,5 @@ private fun AppResult<List<BookSummary>>.toContent(): SearchContent = when (this
     is AppResult.Failure -> SearchContent.Failed(error)
     is AppResult.Success -> if (data.isEmpty()) SearchContent.Empty else SearchContent.Results(data)
 }
+
+private const val QUERY_KEY = "query"

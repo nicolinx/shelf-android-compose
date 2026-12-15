@@ -1,5 +1,6 @@
 package com.nicodemus.shelf.feature.shelf
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nicodemus.shelf.core.model.Book
@@ -9,7 +10,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -18,8 +18,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class ShelfViewModel @Inject constructor(private val repository: BookRepository) : ViewModel() {
-    private val filter = MutableStateFlow<ReadingStatus?>(null)
+class ShelfViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
+    private val repository: BookRepository
+) : ViewModel() {
+    private val filter: StateFlow<ReadingStatus?> = savedStateHandle.getStateFlow(FILTER_KEY, null)
     private val _events = Channel<ShelfEvent>(Channel.BUFFERED)
     val events: Flow<ShelfEvent> = _events.receiveAsFlow()
 
@@ -37,7 +40,7 @@ class ShelfViewModel @Inject constructor(private val repository: BookRepository)
 
     fun onAction(action: ShelfAction) {
         when (action) {
-            is ShelfAction.SelectFilter -> filter.value = action.status
+            is ShelfAction.SelectFilter -> savedStateHandle[FILTER_KEY] = action.status
             is ShelfAction.RemoveBook -> removeBook(action.book)
             is ShelfAction.UndoRemove -> viewModelScope.launch {
                 repository.addToShelf(book = action.book)
@@ -52,3 +55,5 @@ class ShelfViewModel @Inject constructor(private val repository: BookRepository)
         }
     }
 }
+
+private const val FILTER_KEY = "filter"

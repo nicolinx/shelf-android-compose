@@ -1,5 +1,6 @@
 package com.nicodemus.shelf
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.nicodemus.shelf.core.common.AppError
@@ -25,7 +26,7 @@ class SearchViewModelTest {
 
     @Test
     fun `starts idle with empty query`() = runTest {
-        val viewModel = SearchViewModel(repository)
+        val viewModel = SearchViewModel(SavedStateHandle(), repository)
 
         viewModel.uiState.test {
             val initial = awaitItem()
@@ -35,8 +36,24 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `the typed query survives recreation`() = runTest {
+        val handle = SavedStateHandle()
+        repository.searchResult = AppResult.Success(listOf(dune))
+        SearchViewModel(handle, repository).onAction(SearchAction.QueryChanged("dune"))
+
+        val restored = SearchViewModel(handle, repository)
+
+        restored.uiState.test {
+            awaitItem()
+            assertThat(awaitItem().query).isEqualTo("dune")
+            assertThat(awaitItem().content).isEqualTo(SearchContent.Loading)
+            assertThat(awaitItem().content).isEqualTo(SearchContent.Results(listOf(dune)))
+        }
+    }
+
+    @Test
     fun `typing shows loading then results after debounce`() = runTest {
-        val viewModel = SearchViewModel(repository)
+        val viewModel = SearchViewModel(SavedStateHandle(), repository)
 
         repository.searchResult = AppResult.Success(listOf(dune))
         repository.searchDelays["dune"] = 100
@@ -56,7 +73,7 @@ class SearchViewModelTest {
 
     @Test
     fun `fast typing triggers a single search`() = runTest {
-        val viewModel = SearchViewModel(repository)
+        val viewModel = SearchViewModel(SavedStateHandle(), repository)
 
         repository.searchResult = AppResult.Success(listOf(dune))
 
@@ -76,7 +93,7 @@ class SearchViewModelTest {
 
     @Test
     fun `blank query never calls the repository`() = runTest {
-        val viewModel = SearchViewModel(repository)
+        val viewModel = SearchViewModel(SavedStateHandle(), repository)
 
         viewModel.uiState.test {
             awaitItem()
@@ -91,7 +108,7 @@ class SearchViewModelTest {
 
     @Test
     fun `no matches shows empty`() = runTest {
-        val viewModel = SearchViewModel(repository)
+        val viewModel = SearchViewModel(SavedStateHandle(), repository)
 
         repository.searchResult = AppResult.Success(emptyList())
 
@@ -107,7 +124,7 @@ class SearchViewModelTest {
 
     @Test
     fun `failure shows error and retry recovers`() = runTest {
-        val viewModel = SearchViewModel(repository)
+        val viewModel = SearchViewModel(SavedStateHandle(), repository)
 
         repository.searchResult = AppResult.Failure(AppError.Network)
 
@@ -128,7 +145,7 @@ class SearchViewModelTest {
 
     @Test
     fun `a newer query cancels the slow previous request`() = runTest {
-        val viewModel = SearchViewModel(repository)
+        val viewModel = SearchViewModel(SavedStateHandle(), repository)
 
         val duneResult = AppResult.Success(listOf(dune))
         repository.searchResult = duneResult

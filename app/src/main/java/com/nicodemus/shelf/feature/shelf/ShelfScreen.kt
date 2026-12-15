@@ -66,8 +66,10 @@ fun ShelfScreen(
 
                 state.books.isEmpty() -> EmptyShelf()
                 else -> BookList(
-                    books = state.books, onBookClick = onBookClick,
-                    onRemove = { onAction(ShelfAction.RemoveBook(it)) })
+                    books = state.books,
+                    onBookClick = onBookClick,
+                    onRemove = { onAction(ShelfAction.RemoveBook(it)) }
+                )
             }
         }
     }

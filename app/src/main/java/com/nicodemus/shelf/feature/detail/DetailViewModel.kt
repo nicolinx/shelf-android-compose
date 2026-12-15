@@ -29,16 +29,19 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class DetailViewModel(
     private val bookId: String,
+    private val savedStateHandle: SavedStateHandle,
     private val repository: BookRepository
 ) : ViewModel() {
     @Inject
     constructor(savedStateHandle: SavedStateHandle, repository: BookRepository) : this(
         bookId = savedStateHandle.toRoute<DetailDestination>().bookId,
+        savedStateHandle = savedStateHandle,
         repository = repository
     )
 
     private val retryCount = MutableStateFlow(0)
-    private val pendingStatus = MutableStateFlow(ReadingStatus.WANT_TO_READ)
+    private val pendingStatus: StateFlow<ReadingStatus> =
+        savedStateHandle.getStateFlow(STATUS_KEY, ReadingStatus.WANT_TO_READ)
 
     private val refresh: Flow<AppResult<Unit>?> = retryCount.flatMapLatest {
         flow {
@@ -82,7 +85,7 @@ class DetailViewModel(
     }
 
     private fun selectStatus(status: ReadingStatus) {
-        pendingStatus.value = status
+        savedStateHandle[STATUS_KEY] = status
         viewModelScope.launch {
             repository.observeBook(bookId).first()?.let { saved ->
                 repository.addToShelf(saved.copy(status = status))
@@ -112,3 +115,5 @@ private fun BookDetail.toBook(status: ReadingStatus, addedAt: Long) = Book(
     status = status,
     addedAt = addedAt
 )
+
+private const val STATUS_KEY = "pendingStatus"
