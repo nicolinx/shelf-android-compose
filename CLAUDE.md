@@ -205,7 +205,7 @@ Work through these in order. Each one ends with green tests and a commit.
       debounced search with `flatMapLatest`, error handling. Fake API in tests.
 - [x] **M3 — Navigation + Detail.** Type-safe routes, pass `bookId`, read it
       with `SavedStateHandle.toRoute()`, add-to-shelf flow.
-- [ ] **M4 — Offline-first polish.** Detail cached in Room, stale-while-
+- [x] **M4 — Offline-first polish.** Detail cached in Room, stale-while-
       revalidate, swipe-to-delete with undo, process-death check (state
       survives "Don't keep activities").
 - [ ] **M5 — Paging 3** for search results.
