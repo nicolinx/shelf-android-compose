@@ -19,6 +19,10 @@ sealed interface AppResult<out T> {
     data class Failure(val error: AppError) : AppResult<Nothing>
 }
 
+class AppException(val error: AppError) : Exception()
+
+fun Throwable.toAppError(): AppError = (this as? AppException)?.error ?: AppError.Unknown
+
 suspend fun <T> safeApiCall(block: suspend () -> T): AppResult<T> = try {
     AppResult.Success(block())
 } catch (e: CancellationException) {

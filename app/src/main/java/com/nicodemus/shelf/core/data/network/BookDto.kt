@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class SearchResponseDto(val docs: List<BookDto> = emptyList())
+data class SearchResponseDto(val numFound: Int = 0, val docs: List<BookDto> = emptyList())
 
 @Serializable
 data class BookDto(

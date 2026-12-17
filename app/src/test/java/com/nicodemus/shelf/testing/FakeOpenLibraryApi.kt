@@ -7,6 +7,8 @@ import com.nicodemus.shelf.core.data.network.WorkDto
 
 class FakeOpenLibraryApi : OpenLibraryApi {
     var response = SearchResponseDto()
+    var pages = mutableMapOf<Int, SearchResponseDto>()
+    var searchRequests = mutableListOf<Pair<Int, Int>>()
     var error: Throwable? = null
 
     var work = WorkDto(key = "/works/OL1W", title = "Title")
@@ -14,8 +16,9 @@ class FakeOpenLibraryApi : OpenLibraryApi {
     var authorError: Throwable? = null
 
     override suspend fun search(query: String, page: Int, limit: Int, fields: String): SearchResponseDto {
+        searchRequests += page to limit
         error?.let { throw it }
-        return response
+        return pages[page] ?: response
     }
 
     override suspend fun getWork(id: String): WorkDto {
