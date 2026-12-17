@@ -1,5 +1,8 @@
 package com.nicodemus.shelf.data
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.nicodemus.shelf.core.common.AppResult
 import com.nicodemus.shelf.core.common.safeApiCall
 import com.nicodemus.shelf.core.data.database.BookDao
@@ -34,9 +37,14 @@ class OfflineFirstBookRepository @Inject constructor(
         bookDao.deleteById(id)
     }
 
-    override suspend fun search(query: String): AppResult<List<BookSummary>> = safeApiCall {
-        api.search(query).docs.map { it.toDomain() }
-    }
+    override fun searchBooks(query: String): Flow<PagingData<BookSummary>> = Pager(
+        config = PagingConfig(
+            pageSize = SEARCH_PAGE_SIZE,
+            initialLoadSize = SEARCH_PAGE_SIZE,
+            enablePlaceholders = false
+        ),
+        pagingSourceFactory = { SearchPagingSource(api, query) }
+    ).flow
 
     override fun observeDetail(id: String): Flow<BookDetail?> = bookDao.observeDetail(id).map {
         it?.toDomain()

@@ -1,5 +1,6 @@
 package com.nicodemus.shelf.testing
 
+import androidx.paging.PagingData
 import com.nicodemus.shelf.core.common.AppError
 import com.nicodemus.shelf.core.common.AppResult
 import com.nicodemus.shelf.core.model.Book
@@ -9,16 +10,15 @@ import com.nicodemus.shelf.data.BookRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 class FakeBookRepository(initial: List<Book> = emptyList()) : BookRepository {
     private val shelf = MutableStateFlow(initial)
 
-    var searchResult: AppResult<List<BookSummary>> = AppResult.Success(emptyList())
-    val searchDelays = mutableMapOf<String, Long>()
+    var searchResult: List<BookSummary> = emptyList()
     val searchedQueries = mutableListOf<String>()
-    val completedQueries = mutableListOf<String>()
 
     private val details = MutableStateFlow<Map<String, BookDetail>>(emptyMap())
     var refreshResult: AppResult<BookDetail> = AppResult.Failure(AppError.Unknown)
@@ -38,11 +38,9 @@ class FakeBookRepository(initial: List<Book> = emptyList()) : BookRepository {
         shelf.update { current -> current.filterNot { it.id == id } }
     }
 
-    override suspend fun search(query: String): AppResult<List<BookSummary>> {
+    override fun searchBooks(query: String): Flow<PagingData<BookSummary>> {
         searchedQueries += query
-        delay(searchDelays[query] ?: 0L)
-        completedQueries += query
-        return searchResult
+        return flowOf(PagingData.from(searchResult))
     }
 
     override fun observeDetail(id: String): Flow<BookDetail?> = details.map { it[id] }

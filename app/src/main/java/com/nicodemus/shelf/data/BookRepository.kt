@@ -1,5 +1,6 @@
 package com.nicodemus.shelf.data
 
+import androidx.paging.PagingData
 import com.nicodemus.shelf.core.common.AppResult
 import com.nicodemus.shelf.core.model.Book
 import com.nicodemus.shelf.core.model.BookDetail
@@ -15,7 +16,7 @@ interface BookRepository {
 
     suspend fun removeFromShelf(id: String)
 
-    suspend fun search(query: String): AppResult<List<BookSummary>>
+    fun searchBooks(query: String): Flow<PagingData<BookSummary>>
 
     fun observeDetail(id: String): Flow<BookDetail?>
 

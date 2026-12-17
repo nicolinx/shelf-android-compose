@@ -1,5 +1,6 @@
 package com.nicodemus.shelf
 
+import androidx.paging.testing.asSnapshot
 import com.google.common.truth.Truth.assertThat
 import com.nicodemus.shelf.core.common.AppError
 import com.nicodemus.shelf.core.common.AppResult
@@ -11,7 +12,6 @@ import com.nicodemus.shelf.core.data.network.BookDto
 import com.nicodemus.shelf.core.data.network.SearchResponseDto
 import com.nicodemus.shelf.core.data.network.WorkDto
 import com.nicodemus.shelf.core.model.BookDetail
-import com.nicodemus.shelf.core.model.BookSummary
 import com.nicodemus.shelf.data.OfflineFirstBookRepository
 import com.nicodemus.shelf.testing.FakeBookDao
 import com.nicodemus.shelf.testing.FakeOpenLibraryApi
@@ -21,10 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Test
-import retrofit2.HttpException
-import retrofit2.Response
 
 class OfflineFirstBookRepositoryTest {
     private val api = FakeOpenLibraryApi()
@@ -32,39 +29,17 @@ class OfflineFirstBookRepositoryTest {
     private val repository = OfflineFirstBookRepository(bookDao = dao, api = api)
 
     @Test
-    fun `search maps dto to domain`() = runTest {
-        api.response = SearchResponseDto(
-            docs = listOf(
-                BookDto(key = "/works/OL1W", title = "Dune", authorNames = listOf("Frank Herbert"), coverId = 42),
-                BookDto(key = "/works/OL2W", title = "Anonymous", authorNames = null, coverId = null)
-            )
-        )
+    fun `search loads the next page when the list is scrolled to the end`() = runTest {
+        api.pages[1] = SearchResponseDto(numFound = 25, docs = List(20) { BookDto("/works/A$it", "A$it") })
+        api.pages[2] = SearchResponseDto(numFound = 25, docs = List(5) { BookDto("/works/B$it", "B$it") })
 
-        val result = repository.search("dune")
+        val books = repository.searchBooks("dune").asSnapshot { scrollTo(index = 19) }
 
-        assertThat(result).isEqualTo(
-            AppResult.Success(
-                listOf(
-                    BookSummary(id = "OL1W", title = "Dune", author = "Frank Herbert", coverId = 42),
-                    BookSummary(id = "OL2W", title = "Anonymous", author = "Unknown author", coverId = null)
-                )
-            )
-        )
-    }
+        assertThat(books).hasSize(25)
+        assertThat(books.first().id).isEqualTo("A0")
+        assertThat(books.last().id).isEqualTo("B4")
 
-    @Test
-    fun `io exception becomes network error`() = runTest {
-        api.error = IOException("offline")
-
-        assertThat(repository.search("dune")).isEqualTo(AppResult.Failure(AppError.Network))
-    }
-
-    @Test
-    fun `http exception becomes server error with code`() = runTest {
-        val response = Response.error<Any>(503, "".toResponseBody())
-        api.error = HttpException(response)
-
-        assertThat(repository.search("dune")).isEqualTo(AppResult.Failure(AppError.Server(503)))
+        assertThat(api.searchRequests).containsExactly(1 to 20, 2 to 20).inOrder()
     }
 
     @Test
