@@ -19,13 +19,15 @@ class SearchPagingSource(
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, BookSummary> {
         val page = params.key ?: FIRST_PAGE
 
-        return when (val result = safeApiCall {
-            api.search(
-                query = query,
-                page = page,
-                limit = SEARCH_PAGE_SIZE
-            )
-        }) {
+        return when (
+            val result = safeApiCall {
+                api.search(
+                    query = query,
+                    page = page,
+                    limit = SEARCH_PAGE_SIZE
+                )
+            }
+        ) {
             is AppResult.Failure -> LoadResult.Error(AppException(result.error))
             is AppResult.Success -> {
                 val response = result.data
@@ -33,12 +35,11 @@ class SearchPagingSource(
                 LoadResult.Page(
                     data = response.docs.map { it.toDomain() },
                     prevKey = null,
-                    nextKey = if (hasMore) page + 1 else null,
+                    nextKey = if (hasMore) page + 1 else null
                 )
             }
         }
     }
 
     override fun getRefreshKey(state: PagingState<Int, BookSummary>): Int? = null
-
 }
