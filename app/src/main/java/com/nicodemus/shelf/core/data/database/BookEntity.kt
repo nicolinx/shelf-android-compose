@@ -11,5 +11,6 @@ data class BookEntity(
     val author: String,
     val coverId: Int?,
     val status: ReadingStatus,
-    val addedAt: Long
+    val addedAt: Long,
+    val rating: Int?
 )

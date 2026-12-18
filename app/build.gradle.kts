@@ -83,6 +83,7 @@ dependencies {
     implementation(libs.androidx.paging.compose)
     testImplementation(libs.androidx.paging.testing)
     implementation(libs.androidx.datastore.preferences)
+    androidTestImplementation(libs.androidx.room.testing)
 }
 
 detekt {

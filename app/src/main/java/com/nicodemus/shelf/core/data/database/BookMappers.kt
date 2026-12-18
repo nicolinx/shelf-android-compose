@@ -9,7 +9,8 @@ fun BookEntity.toDomain(): Book = Book(
     author = author,
     coverId = coverId,
     status = status,
-    addedAt = addedAt
+    addedAt = addedAt,
+    rating = rating
 )
 
 fun Book.toEntity(): BookEntity = BookEntity(
@@ -18,7 +19,8 @@ fun Book.toEntity(): BookEntity = BookEntity(
     author = author,
     coverId = coverId,
     status = status,
-    addedAt = addedAt
+    addedAt = addedAt,
+    rating = rating
 )
 
 fun BookDetailEntity.toDomain(): BookDetail = BookDetail(

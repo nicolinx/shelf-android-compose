@@ -101,18 +101,31 @@ class BookDaoTest {
         assertThat(dao.observeAll().first()).isEmpty()
     }
 
+    @Test
+    fun ratingRoundTripsAndDefaultsToNull() = runTest {
+        dao.upsert(entity(id = "OL1W"))
+        dao.upsert(entity(id = "OL2W", rating = 4))
+
+        val byId = dao.observeAll().first().associateBy { it.id }
+
+        assertThat(byId.getValue("OL1W").rating).isNull()
+        assertThat(byId.getValue("OL2W").rating).isEqualTo(4)
+    }
+
     private fun entity(
         id: String,
         title: String = "Title",
         status: ReadingStatus = ReadingStatus.WANT_TO_READ,
-        addedAt: Long = 0L
+        addedAt: Long = 0L,
+        rating: Int? = null
     ) = BookEntity(
         id = id,
         title = title,
         author = "Author",
         coverId = null,
         status = status,
-        addedAt = addedAt
+        addedAt = addedAt,
+        rating = rating
     )
 
     private fun detail(id: String, title: String = "Title") = BookDetailEntity(
