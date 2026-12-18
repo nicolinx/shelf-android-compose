@@ -209,7 +209,7 @@ Work through these in order. Each one ends with green tests and a commit.
       revalidate, swipe-to-delete with undo, process-death check (state
       survives "Don't keep activities").
 - [x] **M5 — Paging 3** for search results.
-- [ ] **M6 — Settings + DataStore**, dynamic theme.
+- [x] **M6 — Settings + DataStore**, dynamic theme.
 - [ ] **M7 — Quality.** Compose UI test for one full screen, R8 enabled on
       release, a Room migration (add a `rating` column), check recomposition
       with Layout Inspector, fix unstable params.
