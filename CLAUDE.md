@@ -210,7 +210,7 @@ Work through these in order. Each one ends with green tests and a commit.
       survives "Don't keep activities").
 - [x] **M5 — Paging 3** for search results.
 - [x] **M6 — Settings + DataStore**, dynamic theme.
-- [ ] **M7 — Quality.** Compose UI test for one full screen, R8 enabled on
+- [x] **M7 — Quality.** Compose UI test for one full screen, R8 enabled on
       release, a Room migration (add a `rating` column), check recomposition
       with Layout Inspector, fix unstable params.
 - [ ] **M8 — Portfolio polish.** App icon (adaptive + monochrome) and splash,
