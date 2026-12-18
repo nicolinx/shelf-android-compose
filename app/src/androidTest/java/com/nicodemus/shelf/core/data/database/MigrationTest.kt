@@ -21,7 +21,7 @@ class MigrationTest {
         helper.createDatabase(TEST_DB, 2).apply {
             execSQL(
                 "INSERT INTO books (id, title, author, coverId, status, addedAt) " +
-                        "VALUES ('OL1W', 'Dune', 'Frank Herbert', 42, 'READING', 1000)"
+                    "VALUES ('OL1W', 'Dune', 'Frank Herbert', 42, 'READING', 1000)"
             )
             close()
         }
