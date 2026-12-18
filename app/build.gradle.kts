@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.paging.compose)
     testImplementation(libs.androidx.paging.testing)
+    implementation(libs.androidx.datastore.preferences)
 }
 
 detekt {
