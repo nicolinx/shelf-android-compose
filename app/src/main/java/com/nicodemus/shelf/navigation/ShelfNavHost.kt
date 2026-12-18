@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -25,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import com.nicodemus.shelf.R
 import com.nicodemus.shelf.feature.detail.DetailRoute
 import com.nicodemus.shelf.feature.search.SearchRoute
+import com.nicodemus.shelf.feature.settings.SettingsRoute
 import com.nicodemus.shelf.feature.shelf.ShelfRoute
 
 private enum class TopLevelDestination(
@@ -33,7 +35,8 @@ private enum class TopLevelDestination(
     val icon: ImageVector
 ) {
     SHELF(ShelfDestination, R.string.nav_shelf, Icons.AutoMirrored.Filled.List),
-    SEARCH(SearchDestination, R.string.nav_search, Icons.Default.Search)
+    SEARCH(SearchDestination, R.string.nav_search, Icons.Default.Search),
+    SETTINGS(SettingsDestination, R.string.nav_settings, Icons.Default.Settings)
 }
 
 @Composable
@@ -76,6 +79,10 @@ fun ShelfNavHost(modifier: Modifier = Modifier) {
 
             composable<DetailDestination> {
                 DetailRoute(onBack = { navController.popBackStack() })
+            }
+
+            composable<SettingsDestination> {
+                SettingsRoute()
             }
         }
     }

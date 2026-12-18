@@ -9,4 +9,7 @@ data object ShelfDestination
 data object SearchDestination
 
 @Serializable
+data object SettingsDestination
+
+@Serializable
 data class DetailDestination(val bookId: String)

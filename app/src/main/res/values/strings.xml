@@ -29,6 +29,7 @@
     <!-- Bottom navigation -->
     <string name="nav_shelf">Shelf</string>
     <string name="nav_search">Search</string>
+    <string name="nav_settings">Settings</string>
 
     <!-- Shared by screens that load from the network -->
     <string name="error_network">No internet connection.</string>
@@ -43,4 +44,17 @@
     <string name="detail_add">Add to shelf</string>
     <string name="detail_remove">Remove from shelf</string>
     <string name="detail_saved_as">Saved as %1$s</string>
+
+    <!-- Text on Settings page -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_summary">Use colors from your wallpaper.</string>
+    <string name="settings_section_shelf">Shelf</string>
+    <string name="settings_sort_recent">Recently added</string>
+    <string name="settings_sort_title">Title (A to Z)</string>
+    <string name="settings_sort_author">Author (A to Z)</string>
 </resources>
