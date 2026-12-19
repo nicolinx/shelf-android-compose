@@ -18,3 +18,5 @@ captures/
 keystore.properties
 *.jks
 *.keystore
+# Raw screen recordings (GIFs in docs/ are the deliverable)
+docs/screenshots/*.webm
