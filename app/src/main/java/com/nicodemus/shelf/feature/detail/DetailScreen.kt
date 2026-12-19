@@ -101,7 +101,6 @@ private fun DetailBody(detail: BookDetail, status: ReadingStatus, isSaved: Boole
         Text(
             text = detail.title,
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp)
         )

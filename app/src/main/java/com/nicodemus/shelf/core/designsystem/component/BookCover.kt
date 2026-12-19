@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +40,10 @@ fun BookCover(id: String, title: String, coverId: Int?, modifier: Modifier = Mod
             .size(width = 56.dp, height = 84.dp)
             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 8.dp, bottomEnd = 8.dp, bottomStart = 4.dp))
             .background(color)
+            .drawWithContent {
+                drawContent()
+                drawRect(color = Color.Black.copy(alpha = 0.18f), size = Size(5.dp.toPx(), size.height))
+            }
     ) {
         Text(
             text = title.take(1).uppercase(),
