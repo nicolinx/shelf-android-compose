@@ -13,8 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,13 +31,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nicodemus.shelf.R
 import com.nicodemus.shelf.core.designsystem.ShelfTheme
 import com.nicodemus.shelf.core.designsystem.component.BookCover
+import com.nicodemus.shelf.core.designsystem.component.BookListSkeleton
+import com.nicodemus.shelf.core.designsystem.component.Message
 import com.nicodemus.shelf.core.designsystem.component.StatusTag
 import com.nicodemus.shelf.core.designsystem.component.labelRes
 import com.nicodemus.shelf.core.model.Book
@@ -59,11 +60,13 @@ fun ShelfScreen(
             ShelfHeader(count = state.books.size)
             FilterRow(selected = state.filter, onSelect = { onAction(ShelfAction.SelectFilter(it)) })
             when {
-                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                state.isLoading -> BookListSkeleton()
 
-                state.books.isEmpty() -> EmptyShelf()
+                state.books.isEmpty() -> Message(
+                    icon = Icons.AutoMirrored.Filled.List,
+                    title = stringResource(R.string.shelf_empty_title),
+                    text = stringResource(R.string.shelf_empty_message)
+                )
                 else -> BookList(
                     books = state.books,
                     onBookClick = onBookClick,
@@ -184,27 +187,6 @@ private fun BookItem(book: Book, onClick: () -> Unit, modifier: Modifier = Modif
     }
 }
 
-@Composable
-private fun EmptyShelf() {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 72.dp, start = 32.dp, end = 32.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.shelf_empty_title),
-            style = MaterialTheme.typography.titleMedium
-        )
-        Text(
-            text = stringResource(R.string.shelf_empty_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
 private val previewBooks = listOf(
     Book("1", "Dune", "Frank Herbert", null, ReadingStatus.READING, 0L),
     Book("2", "Project Hail Mary", "Andy Weir", null, ReadingStatus.WANT_TO_READ, 0L),
@@ -216,6 +198,14 @@ private val previewBooks = listOf(
 private fun ShelfScreenPreview() {
     ShelfTheme(dynamicColor = false) {
         ShelfScreen(state = ShelfUiState(books = previewBooks, isLoading = false), onAction = {}, onBookClick = {})
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ShelfScreenLoadingPreview() {
+    ShelfTheme(dynamicColor = false) {
+        ShelfScreen(state = ShelfUiState(isLoading = true), onAction = {}, onBookClick = {})
     }
 }
 

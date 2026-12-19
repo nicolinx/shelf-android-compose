@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +36,7 @@ import com.nicodemus.shelf.core.common.AppError
 import com.nicodemus.shelf.core.common.toAppError
 import com.nicodemus.shelf.core.designsystem.ShelfTheme
 import com.nicodemus.shelf.core.designsystem.component.BookCover
+import com.nicodemus.shelf.core.designsystem.component.BookListSkeleton
 import com.nicodemus.shelf.core.designsystem.component.Message
 import com.nicodemus.shelf.core.designsystem.component.message
 import com.nicodemus.shelf.core.model.BookSummary
@@ -66,22 +70,25 @@ fun SearchScreen(
             val refresh = books.loadState.refresh
 
             when {
-                state.activeQuery.isEmpty() -> Message(text = stringResource(R.string.search_idle_message))
+                state.activeQuery.isEmpty() -> Message(
+                    icon = Icons.Default.Search,
+                    text = stringResource(R.string.search_idle_message)
+                )
                 books.itemCount > 0 -> ResultList(books = books, onBookClick = onBookClick)
                 refresh is LoadState.Error -> Message(
+                    icon = Icons.Default.Warning,
                     text = refresh.error.toAppError().message(),
                     actionLabel = stringResource(R.string.retry),
                     onAction = books::retry
                 )
 
                 refresh is LoadState.NotLoading -> Message(
+                    icon = Icons.Default.Search,
                     title = stringResource(R.string.search_empty_title),
                     text = stringResource(R.string.search_empty_message, state.activeQuery)
                 )
 
-                else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                else -> BookListSkeleton()
             }
         }
     }

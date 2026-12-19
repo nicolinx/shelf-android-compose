@@ -1,7 +1,6 @@
 package com.nicodemus.shelf.feature.detail
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,8 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +33,7 @@ import com.nicodemus.shelf.R
 import com.nicodemus.shelf.core.common.AppError
 import com.nicodemus.shelf.core.designsystem.ShelfTheme
 import com.nicodemus.shelf.core.designsystem.component.BookCover
+import com.nicodemus.shelf.core.designsystem.component.DetailSkeleton
 import com.nicodemus.shelf.core.designsystem.component.Message
 import com.nicodemus.shelf.core.designsystem.component.labelRes
 import com.nicodemus.shelf.core.designsystem.component.message
@@ -61,9 +61,7 @@ fun DetailScreen(
             }
 
             when (val content = state.content) {
-                DetailContent.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                DetailContent.Loading -> DetailSkeleton()
 
                 is DetailContent.Loaded -> DetailBody(
                     detail = content.detail,
@@ -73,6 +71,7 @@ fun DetailScreen(
                 )
 
                 is DetailContent.Failed -> Message(
+                    icon = Icons.Default.Warning,
                     text = content.error.message(),
                     actionLabel = stringResource(R.string.retry),
                     onAction = { onAction(DetailAction.Retry) }
