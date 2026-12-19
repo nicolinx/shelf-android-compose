@@ -39,15 +39,29 @@ Grab the latest APK from [Releases](https://github.com/nicolinx/shelf-android-co
 MVVM with unidirectional data flow. Room is the single source of truth for the shelf and for cached book details.
 
 ```mermaid
-flowchart LR
-    UI["Screen (Composable)"] -- "actions" --> VM[ViewModel]
-    VM -- "StateFlow of UiState" --> UI
-    VM --> Repo[BookRepository]
-    Repo <--> Room[("Room<br/>source of truth")]
-    Repo -- "detail" --> API["Retrofit<br/>Open Library"]
+flowchart TD
+    subgraph UI["UI layer"]
+        Screen["Screen (Composable)"]
+    end
+
+    subgraph PRES["Presentation layer"]
+        VM["ViewModel<br/>StateFlow of UiState"]
+    end
+
+    subgraph DATA["Data layer"]
+        Repo[BookRepository]
+        Room[("Room<br/>source of truth")]
+        API["Retrofit<br/>Open Library"]
+        Prefs[("DataStore<br/>settings")]
+    end
+
+    Screen -- "actions" --> VM
+    VM -- "state" --> Screen
+    VM --> Repo
+    VM --> Prefs
+    Repo <--> Room
+    Repo -- "detail + search (Paging 3)" --> API
     API -. "writes cache" .-> Room
-    Repo -- "search: Paging 3" --> API
-    VM --> Prefs[("DataStore<br/>settings")]
 ```
 
 - Three model types mapped at the boundaries: `BookDto` (network) → `BookEntity` (Room) → `Book` (domain/UI)
