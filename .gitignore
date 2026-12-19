@@ -1,4 +1,4 @@
-# Personal learning walkthroughs (written by Claude, typed by hand by me)
+# Personal notes (local only)
 *.local.*
 
 # Gradle / Android build output
