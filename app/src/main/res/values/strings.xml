@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">shelf-android-compose</string>
+    <string name="app_name">Shelf</string>
 
     <string name="shelf_title">My Shelf</string>
     <string name="shelf_filter_all">All</string>

@@ -83,6 +83,7 @@ dependencies {
     testImplementation(libs.androidx.paging.testing)
     implementation(libs.androidx.datastore.preferences)
     androidTestImplementation(libs.androidx.room.testing)
+    implementation(libs.androidx.core.splashscreen)
 }
 
 composeCompiler {
