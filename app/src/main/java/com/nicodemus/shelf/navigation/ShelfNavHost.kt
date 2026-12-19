@@ -5,8 +5,11 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Search
@@ -17,9 +20,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -34,6 +39,7 @@ import com.nicodemus.shelf.feature.settings.SettingsRoute
 import com.nicodemus.shelf.feature.shelf.ShelfRoute
 
 private const val TRANSITION_MILLIS = 250
+private val MAX_CONTENT_WIDTH = 640.dp
 
 private enum class TopLevelDestination(
     val destination: Any,
@@ -68,12 +74,20 @@ fun ShelfNavHost(modifier: Modifier = Modifier) {
             }
         }
     ) { innerPadding ->
-        ShelfNavGraph(
-            navController = navController,
+        Box(
+            contentAlignment = Alignment.TopCenter,
             modifier = Modifier
+                .fillMaxSize()
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
-        )
+        ) {
+            ShelfNavGraph(
+                navController = navController,
+                modifier = Modifier
+                    .widthIn(max = MAX_CONTENT_WIDTH)
+                    .fillMaxSize()
+            )
+        }
     }
 }
 

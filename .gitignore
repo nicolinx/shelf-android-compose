@@ -13,3 +13,8 @@ captures/
 .idea/
 *.iml
 .DS_Store
+
+# Release signing secrets
+keystore.properties
+*.jks
+*.keystore
