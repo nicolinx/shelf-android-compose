@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.stateIn
 
 @HiltViewModel
 class MainViewModel @Inject constructor(settingsRepository: SettingsRepository) : ViewModel() {
+    // null until DataStore has emitted once. MainActivity draws nothing until then,
+    // so the first frame never flashes the wrong theme.
     val settings: StateFlow<UserSettings?> = settingsRepository.settings.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

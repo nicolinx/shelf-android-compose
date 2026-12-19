@@ -31,8 +31,10 @@ class SearchViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val repository: BookRepository
 ) : ViewModel() {
+    // Backed by SavedStateHandle so the text survives process death, not only rotation.
     private val query: StateFlow<String> = savedStateHandle.getStateFlow(QUERY_KEY, "")
 
+    // The text field reads the raw query; only the search itself waits for the debounce.
     private val activeQuery: StateFlow<String> = query
         .debounce(DEBOUNCE_MILLIS)
         .map { it.trim() }
@@ -43,6 +45,8 @@ class SearchViewModel @Inject constructor(
         combine(query, activeQuery, ::SearchUiState)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState())
 
+    // flatMapLatest cancels the previous search when the query changes.
+    // cachedIn keeps the loaded pages across rotation.
     val results: Flow<PagingData<BookSummary>> = activeQuery
         .flatMapLatest { text ->
             if (text.isEmpty()) flowOf(PagingData.empty()) else repository.searchBooks(text)

@@ -25,6 +25,7 @@ object DataStoreModule {
         @ApplicationContext context: Context,
         @IoDispatcher ioDispatcher: CoroutineDispatcher
     ): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+        // App-wide scope: the store is a singleton, so it must outlive any ViewModel.
         scope = CoroutineScope(ioDispatcher + SupervisorJob())
     ) {
         context.preferencesDataStoreFile("user_preferences")

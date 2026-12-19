@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Must run before super.oncreate(): swaps the splash theme for Theme.Shelf
+        // Must run before super.onCreate(): swaps the splash theme for Theme.Shelf
         val splashScreen = installSplashScreen()
 
         super.onCreate(savedInstanceState)

@@ -52,8 +52,10 @@ class OfflineFirstBookRepository @Inject constructor(
 
     override suspend fun refreshDetail(id: String): AppResult<Unit> =
         when (val work = safeApiCall { api.getWork(id) }) {
+            // A failed refresh leaves the cached detail untouched.
             is AppResult.Failure -> work
             is AppResult.Success -> {
+                // If the author lookup fails, keep the author already cached instead of blanking it.
                 val authorName = work.data.firstAuthorId()?.let { fetchAuthorName(it) }
                     ?: bookDao.getDetail(id)?.author
                 bookDao.upsertDetail(work.data.toDomain(authorName).toEntity())

@@ -40,9 +40,12 @@ class DetailViewModel(
     )
 
     private val retryCount = MutableStateFlow(0)
+
+    // Status picked before the book is saved. Kept in SavedStateHandle to survive process death.
     private val pendingStatus: StateFlow<ReadingStatus> =
         savedStateHandle.getStateFlow(STATUS_KEY, ReadingStatus.WANT_TO_READ)
 
+    // Emits null while the request runs, then its result. Bumping retryCount restarts it.
     private val refresh: Flow<AppResult<Unit>?> = retryCount.flatMapLatest {
         flow {
             emit(null)
@@ -57,6 +60,7 @@ class DetailViewModel(
         pendingStatus
     ) { cached, refreshed, saved, pending ->
         DetailUiState(
+            // Cached data wins over a failed refresh, so an offline user still sees the book.
             content = when {
                 cached != null -> DetailContent.Loaded(cached)
                 refreshed is AppResult.Failure -> DetailContent.Failed(refreshed.error)

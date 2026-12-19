@@ -28,6 +28,8 @@ class ShelfViewModel @Inject constructor(
     settingsRepository: SettingsRepository
 ) : ViewModel() {
     private val filter: StateFlow<ReadingStatus?> = savedStateHandle.getStateFlow(FILTER_KEY, null)
+
+    // One-off events (the undo snackbar) go through a Channel so rotation does not replay them.
     private val _events = Channel<ShelfEvent>(Channel.BUFFERED)
     val events: Flow<ShelfEvent> = _events.receiveAsFlow()
 
@@ -35,6 +37,8 @@ class ShelfViewModel @Inject constructor(
         .map { it.sortOrder }
         .distinctUntilChanged()
 
+    // WhileSubscribed(5000) keeps the Room query alive for 5s after the last collector leaves,
+    // so a rotation does not restart it.
     val uiState: StateFlow<ShelfUiState> = combine(
         repository.observeShelf(),
         filter,
