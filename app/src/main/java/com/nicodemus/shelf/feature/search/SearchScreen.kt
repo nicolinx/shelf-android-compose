@@ -101,7 +101,13 @@ private fun ResultList(books: LazyPagingItems<BookSummary>, onBookClick: (String
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(count = books.itemCount, key = books.itemKey { it.id }) { index ->
-            books[index]?.let { book -> ResultItem(book = book, onClick = { onBookClick(book.id) }) }
+            books[index]?.let { book ->
+                ResultItem(
+                    book = book,
+                    onClick = { onBookClick(book.id) },
+                    modifier = Modifier.animateItem()
+                )
+            }
         }
 
         when (val append = books.loadState.append) {

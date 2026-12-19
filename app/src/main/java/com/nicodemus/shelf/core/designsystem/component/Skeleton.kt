@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nicodemus.shelf.R
 
-
 @Composable
 fun SkeletonBox(modifier: Modifier = Modifier, shape: Shape = MaterialTheme.shapes.small) {
     val transition = rememberInfiniteTransition(label = "skeleton")

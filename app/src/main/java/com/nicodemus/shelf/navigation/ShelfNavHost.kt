@@ -1,6 +1,10 @@
 package com.nicodemus.shelf.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -28,6 +32,8 @@ import com.nicodemus.shelf.feature.detail.DetailRoute
 import com.nicodemus.shelf.feature.search.SearchRoute
 import com.nicodemus.shelf.feature.settings.SettingsRoute
 import com.nicodemus.shelf.feature.shelf.ShelfRoute
+
+private const val TRANSITION_MILLIS = 250
 
 private enum class TopLevelDestination(
     val destination: Any,
@@ -62,28 +68,47 @@ fun ShelfNavHost(modifier: Modifier = Modifier) {
             }
         }
     ) { innerPadding ->
-        NavHost(
+        ShelfNavGraph(
             navController = navController,
-            startDestination = ShelfDestination,
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
+        )
+    }
+}
+
+@Composable
+private fun ShelfNavGraph(navController: NavHostController, modifier: Modifier = Modifier) {
+    NavHost(
+        navController = navController,
+        startDestination = ShelfDestination,
+        enterTransition = { fadeIn(tween(TRANSITION_MILLIS)) },
+        exitTransition = { fadeOut(tween(TRANSITION_MILLIS)) },
+        popEnterTransition = { fadeIn(tween(TRANSITION_MILLIS)) },
+        popExitTransition = { fadeOut(tween(TRANSITION_MILLIS)) },
+        modifier = modifier
+    ) {
+        composable<ShelfDestination> {
+            ShelfRoute(onBookClick = { id -> navController.navigate(DetailDestination(bookId = id)) })
+        }
+
+        composable<SearchDestination> {
+            SearchRoute(onBookClick = { id -> navController.navigate(DetailDestination(bookId = id)) })
+        }
+
+        composable<DetailDestination>(
+            enterTransition = {
+                slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(TRANSITION_MILLIS))
+            },
+            popExitTransition = {
+                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(TRANSITION_MILLIS))
+            }
         ) {
-            composable<ShelfDestination> {
-                ShelfRoute(onBookClick = { id -> navController.navigate(DetailDestination(bookId = id)) })
-            }
+            DetailRoute(onBack = { navController.popBackStack() })
+        }
 
-            composable<SearchDestination> {
-                SearchRoute(onBookClick = { id -> navController.navigate(DetailDestination(bookId = id)) })
-            }
-
-            composable<DetailDestination> {
-                DetailRoute(onBack = { navController.popBackStack() })
-            }
-
-            composable<SettingsDestination> {
-                SettingsRoute()
-            }
+        composable<SettingsDestination> {
+            SettingsRoute()
         }
     }
 }

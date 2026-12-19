@@ -1,5 +1,6 @@
 package com.nicodemus.shelf.feature.detail
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,22 +61,28 @@ fun DetailScreen(
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
 
-            when (val content = state.content) {
-                DetailContent.Loading -> DetailSkeleton()
+            AnimatedContent(
+                targetState = state.content,
+                contentKey = { it::class },
+                label = "detail-content"
+            ) { content ->
+                when (content) {
+                    DetailContent.Loading -> DetailSkeleton()
 
-                is DetailContent.Loaded -> DetailBody(
-                    detail = content.detail,
-                    status = state.status,
-                    isSaved = state.isSaved,
-                    onAction = onAction
-                )
+                    is DetailContent.Loaded -> DetailBody(
+                        detail = content.detail,
+                        status = state.status,
+                        isSaved = state.isSaved,
+                        onAction = onAction
+                    )
 
-                is DetailContent.Failed -> Message(
-                    icon = Icons.Default.Warning,
-                    text = content.error.message(),
-                    actionLabel = stringResource(R.string.retry),
-                    onAction = { onAction(DetailAction.Retry) }
-                )
+                    is DetailContent.Failed -> Message(
+                        icon = Icons.Default.Warning,
+                        text = content.error.message(),
+                        actionLabel = stringResource(R.string.retry),
+                        onAction = { onAction(DetailAction.Retry) }
+                    )
+                }
             }
         }
     }
