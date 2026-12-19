@@ -38,7 +38,6 @@ class MainActivity : ComponentActivity() {
                 }
 
                 DisposableEffect(darkTheme) {
-
                     enableEdgeToEdge(
                         statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) {
                             darkTheme
