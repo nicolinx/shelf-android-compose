@@ -1,21 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Shelf plank -->
+
+    <!-- Soft shadow under the book -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,72h48v4h-48z" />
-    <!-- Three book spines of different heights -->
-    <path
-        android:fillColor="#F0BE7A"
-        android:pathData="M33,42h10v30h-10z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M46,32h10v40h-10z" />
-    <path
-        android:fillColor="#9BCFD3"
-        android:pathData="M59,45h10v27h-10z" />
+        android:fillColor="#47000000"
+        android:pathData="M34,81a22,3.5 0 1,0 44,0a22,3.5 0 1,0 -44,0z" />
+
+    <group
+        android:pivotX="54"
+        android:pivotY="56"
+        android:rotation="-7">
+        <group android:translateY="-4">
+
+            <!-- Dark cover -->
+            <path
+                android:fillColor="#0A2F32"
+                android:pathData="M26,41C35,37 46,38 54,44C62,38 73,37 82,41V74C73,72 62,73 54,79C46,73 35,72 26,74Z" />
+
+            <!-- Page stack edge (left, right) -->
+            <path
+                android:fillColor="#A5D2CD"
+                android:pathData="M28,44C36,41 46,42 54,48V77C46,72 36,71 28,73Z" />
+            <path
+                android:fillColor="#A5D2CD"
+                android:pathData="M80,44C72,41 62,42 54,48V77C62,72 72,71 80,73Z" />
+
+            <!-- Top page, left -->
+            <path android:pathData="M28,40C36,37 46,38 54,44V74C46,68 36,67 28,69Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="28"
+                        android:startY="0"
+                        android:endX="54"
+                        android:endY="0">
+                        <item
+                            android:offset="0"
+                            android:color="#FFFFFF" />
+                        <item
+                            android:offset="1"
+                            android:color="#C9E6E2" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+
+            <!-- Top page, right -->
+            <path android:pathData="M80,40C72,37 62,38 54,44V74C62,68 72,67 80,69Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="54"
+                        android:startY="0"
+                        android:endX="80"
+                        android:endY="0">
+                        <item
+                            android:offset="0"
+                            android:color="#C9E6E2" />
+                        <item
+                            android:offset="1"
+                            android:color="#FFFFFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+
+            <!-- Gutter line -->
+            <path
+                android:pathData="M54,45V73"
+                android:strokeColor="#470A2F32"
+                android:strokeWidth="2" />
+
+            <!-- Amber bookmark ribbon -->
+            <path android:pathData="M62,36.5H71V62L66.5,57.5L62,62Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="0"
+                        android:startY="36"
+                        android:endX="0"
+                        android:endY="62">
+                        <item
+                            android:offset="0"
+                            android:color="#FFD76E" />
+                        <item
+                            android:offset="1"
+                            android:color="#F29E35" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </group>
+    </group>
 </vector>
